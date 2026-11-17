@@ -320,8 +320,8 @@ def cmd_correct(args):
         scale_pitches(scale)
     except (KeyError, IndexError):
         raise ValueError(f"scale {scale!r}: '<root> <kind>' with kind one of {sorted(SCALES)}, or 'chromatic'")
-    amount = min(1.0, max(0.0, float(args.get("amount", 1.0))))
-    variation = args.get("variation")
+    amount = min(1.0, max(0.0, float(args.get("amount", _rule("newtone.natural_correction", "amount", 1.0)))))
+    variation = args.get("variation", _rule("newtone.natural_correction", "variation", None))
     variation = None if variation is None else min(1.0, max(0.0, float(variation)))
     only = None if args.get("notes") is None else {int(i) for i in args["notes"]}
 
@@ -474,6 +474,16 @@ def cmd_state_set(args):
     return {"track": track, "slot": slot, "loaded": len(blob)}
 
 
+def _rule(rule_id, key, default):
+    """A number from this extension's rules (data/rules.json, with the user's override); default with an
+    older BetterFL Bridge that has no rules."""
+    getter = getattr(api, "rule_value", None)
+    try:
+        return getter(rule_id, key, default) if getter else default
+    except Exception:
+        return default
+
+
 def register(core):
     global api
     api = core
@@ -491,7 +501,8 @@ def register(core):
     api.tool("fl_newtone_correct", cmd_correct,
              "Pitch-correct notes to a scale like Newtone's correct pitch: scale ('D minor', 'F# major', "
              "'chromatic'; kinds: major, minor, harmonic minor, dorian, pentatonic, minor pentatonic), amount "
-             "0..1 (center), variation 0..1 (drift kept; 0 = flat), notes = optional note indexes.",
+             "0..1 (center), variation 0..1 (drift kept; 0 = flat), notes = optional note indexes. Defaults for "
+             "amount/variation come from the rule newtone.natural_correction (0.95 / 0.5).",
              dict(loc, scale={"type": "string"}, amount={"type": "number"}, variation={"type": "number"},
                   notes={"type": "array", "items": {"type": "integer"}}), ["scale"], stepped=True)
     api.tool("fl_newtone_edit", cmd_edit, "Edit single notes: notes = [{" + _EDIT_FIELDS + "}].",

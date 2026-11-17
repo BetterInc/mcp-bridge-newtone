@@ -1,0 +1,44 @@
+{
+  "format": "betterfl-rules",
+  "schema": 1,
+  "scope": "mcp-bridge-newtone",
+  "title": "Newtone",
+  "version": "2026.11.17",
+  "rules": [
+    {
+      "id": "newtone.stale_cache",
+      "topic": "files",
+      "text": "Delete the engine's .zpa analysis cache next to the audio whenever the audio changes: Newtone silently reuses a stale analysis.",
+      "tools": ["fl_newtone_load"]
+    },
+    {
+      "id": "newtone.load_command",
+      "topic": "files",
+      "text": "FPD_LoadFile does not load in FL 2026.1.6: load through the engine command <loadAudioFile> (fl_newtone_load does).",
+      "tools": ["fl_newtone_load", "fl_newtone_command"]
+    },
+    {
+      "id": "newtone.container",
+      "topic": "workflow",
+      "instruction": true,
+      "short": "The slot plays nothing itself: render the result to the playlist.",
+      "text": "The Newtone slot passes audio through and plays nothing itself: keep it as an editable container and render the result to the playlist.",
+      "tools": ["fl_newtone_render", "fl_newtone_load"]
+    },
+    {
+      "id": "newtone.tempo_retune",
+      "topic": "pitch",
+      "text": "Changing tempo by resampling shifts the pitch: retune afterwards.",
+      "tools": ["fl_newtone_correct"]
+    },
+    {
+      "id": "newtone.natural_correction",
+      "topic": "pitch",
+      "instruction": true,
+      "short": "Correct with amount ~{amount}, variation ~{variation}.",
+      "text": "Correct to the song scale with amount about {amount} and variation (drift) about {variation} to keep it natural.",
+      "tools": ["fl_newtone_correct"],
+      "values": {"amount": 0.95, "variation": 0.5}
+    }
+  ]
+}
