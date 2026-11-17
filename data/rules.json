@@ -6,6 +6,14 @@
   "version": "2026.11.17",
   "rules": [
     {
+      "id": "newtone.vocal_first",
+      "topic": "workflow",
+      "instruction": true,
+      "short": "Newtone is the vocal pre-processor: pitch/timing here first, render, then the mixer chain.",
+      "text": "Newtone is the vocal pitcher and adjuster: pre-process vocals here first (pitch, timing, drift), render the result, then process it further in the mixer (EQ, compression, reverb/delay on the vocal insert).",
+      "tools": ["fl_newtone_load", "fl_newtone_correct", "fl_newtone_render"]
+    },
+    {
       "id": "newtone.stale_cache",
       "topic": "files",
       "text": "Delete the engine's .zpa analysis cache next to the audio whenever the audio changes: Newtone silently reuses a stale analysis.",
