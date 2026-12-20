@@ -469,9 +469,16 @@ def cmd_state_set(args):
         raise ValueError(f"blob_b64 is not valid base64: {e}") from None
     if not blob:
         raise ValueError("blob_b64 is empty")
-    NewtoneState(blob)  # validate before FL sees it
+    state = NewtoneState(blob)  # validate before FL sees it
     _nat().newtone_state_set(track, slot, blob)
-    return {"track": track, "slot": slot, "loaded": len(blob)}
+    out = {"track": track, "slot": slot, "loaded": len(blob)}
+    # Newtone (Dec 2026, FL 26.2.2) takes the state but not its project: right after the load the engine held no
+    # tracks (state 4335 -> 377 bytes) and a later fl_newtone_load read back 0 notes. Sending the state's project
+    # XML through the engine's command channel brings the tracks back (BetterFL live test, tests/live_all.py).
+    if state.xml and "<NewToneProject" in state.xml:
+        _send_project(track, slot, state.xml)
+        out["project_sent"] = len(state.xml)
+    return out
 
 
 def _rule(rule_id, key, default):
